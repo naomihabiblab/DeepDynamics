@@ -171,13 +171,22 @@ required columns are documented in `DeepDynamics/power_analysis/config.py`.
 
 Run commands from the repository root unless noted otherwise.
 
-### Synthetic end-to-end example
+### Synthetic example CLI
 
-The synthetic example trains the original `ProbModel`, evaluates it on a
-reproducible held-out split, predicts trajectories for all synthetic bulk
-samples, and creates dynamics plots for three cell states. It refuses inputs
-that are not explicitly marked synthetic and requires its output directory to
-be outside the repository.
+The repository includes a command-line interface (CLI) for running the
+synthetic example end to end: feature filtering, model training, held-out
+evaluation, trajectory prediction, and cell-state dynamics plots.
+
+The CLI accepts input and output paths, training parameters, a random seed,
+and CPU/GPU selection. It supports synthetic inputs only and requires its
+output directory to be outside the repository.
+
+To see all available options, run from the `DeepDynamics/` subdirectory
+containing `examples/` and `prediction/`:
+
+```bash
+python examples/run_synthetic_pipeline.py --help
+```
 
 From the directory containing `prediction/` and `examples/` (the
 `DeepDynamics/` subdirectory in this paper repository), run:
