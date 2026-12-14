@@ -31,7 +31,6 @@ PDFs/CSVs under `outputs/` are local/gitignored demos and are not paper results.
 | 01 Part A | Pathway GAM `mean_scaled ~ s(pseudotime, k=7) + batch`; ANOVA with `k=7`; ribbon at batch `ROSMAP` | `batch` (`ROSMAP` / `cuimc2`) |
 | 01 Part B | `Ast.10` / `sqrt.amyloid_mf` GAMs by APOE4 (no `k`, no batch) | none |
 | 02 edgeR | Healthy-window `~ apoe_4 + dataset`; `glmQLFTest(..., coef = 2)` | `dataset` (`ROSMAP` / `cuimc2`) |
-| 02 Poisson | `FindMarkers` (`mean.fxn`, `logfc=0.25`, `min.pct=0.1`) | `dataset.num` + `projid.num` + `sex_num` |
 | 03 trait | `trait ~ covariate + age_death + pmi + RIN`; signed-FDR heatmaps | technical covariates only |
 | 03 proteomics | Density Wilcoxon (`23`/`33` vs `34`/`44`) | genotype bins |
 
