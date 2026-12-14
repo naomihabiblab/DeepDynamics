@@ -243,8 +243,7 @@ Runnable method samples live under `DeepDynamics/analyses/notebooks/`:
    Part B: original-cohort `Ast.10` and `sqrt.amyloid_mf` GAMs
    (`s(pseudotime)` / `apoe_4 + s(pseudotime, by=apoe_4)`; no batch, no `k`).
 2. **Merged DEGs.** Healthy-window edgeR `~ apoe_4 + dataset` with
-   `glmQLFTest(..., coef = 2)`; Poisson `FindMarkers` with latents
-   `dataset.num`, `projid.num`, `sex_num`; Fig 5-style volcano.
+   `glmQLFTest(..., coef = 2)`; Fig 5-style volcano.
 3. **Trait association + proteomics.** `trait ~ covariate + age_death + pmi + RIN`
    and proteomics genotype Wilcoxon. No ANOVA in this notebook.
 
