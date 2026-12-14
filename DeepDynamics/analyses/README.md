@@ -45,7 +45,7 @@ run / knit.
 | Sample | Method |
 |--------|--------|
 | `01_pathway_gam_dataset_batch` | **Dynamics.** Part A: merge → `AddModuleScore` → donor mean → GAM `mean_scaled ~ s(pseudotime, k=7) + batch` (levels `ROSMAP`/`cuimc2`, ribbon at `ROSMAP`) + ANOVA with `k=7`. Part B: original-cohort `Ast.10` and `sqrt.amyloid_mf` GAMs (`s(pseudotime)` / `apoe_4 + s(pseudotime, by=apoe_4)`; no batch, no `k`) |
-| `02_deg_and_fig5_heatmap` | **Merged DEGs.** Map `batchA`/`batchB` → `dataset` `ROSMAP`/`cuimc2`; healthy-window edgeR `~ apoe_4 + dataset` with `glmQLFTest(..., coef=2)`; Poisson `FindMarkers` (`mean.fxn`, `logfc=0.25`, `min.pct=0.1`, latents `dataset.num`+`projid.num`+`sex_num`); Fig 5-style volcano |
+| `02_deg_and_fig5_heatmap` | **Merged DEGs.** Map `batchA`/`batchB` → `dataset` `ROSMAP`/`cuimc2`; healthy-window edgeR `~ apoe_4 + dataset` with `glmQLFTest(..., coef=2)`; Fig 5-style volcano |
 | `03_trait_proteomics` | **Trait association + proteomics.** `trait ~ covariate + age_death + pmi + RIN` (pathologies vs sex/APOE, then vs paper `SIG.CLUSTERS` states) with Fig 3-style signed-FDR heatmaps; proteomics density Wilcoxon (`23`/`33` vs `34`/`44`). No ANOVA |
 
 Each sample has a `.R` CLI script, an `.Rmd` source, and a knitted `.html`

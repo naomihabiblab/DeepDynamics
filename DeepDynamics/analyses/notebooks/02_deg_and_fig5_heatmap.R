@@ -1,7 +1,6 @@
 #!/usr/bin/env Rscript
 # Sample notebook 02 — Merged DEGs
 #   edgeR: ~ apoe_4 + dataset, glmQLFTest(..., coef = 2)
-#   Poisson: latent.vars = dataset.num + projid.num + sex_num
 # Synthetic data only — not paper results.
 #
 # Run from DeepDynamics/analyses/:
@@ -58,7 +57,7 @@ stopifnot(nlevels(droplevels(cells$dataset)) >= 2L)
 
 # --- Merge two cohort objects (paper: ROSMAP + cuimc2 → dataset covariate) -----
 # Synthetic batchA/batchB map to dataset levels "ROSMAP" / "cuimc2".
-# No Harmony/anchors; dataset is the covariate in edgeR and Poisson FindMarkers.
+# No Harmony/anchors; dataset is the covariate in edgeR.
 obj_list <- lapply(DS.LEVELS, function(ds) {
   idx <- rownames(cells)[as.character(cells$dataset) == ds]
   o <- CreateSeuratObject(
@@ -78,11 +77,6 @@ obj <- merge(
 )
 obj$apoe_4 <- factor(as.character(obj$apoe_4), levels = c("0", "1"))
 obj$dataset <- factor(as.character(obj$dataset), levels = DS.LEVELS)
-# Latents for run.2group.poisson.merged:
-#   dataset.num = 1 if cuimc2; projid.num = integer factor; sex_num = 1 if male
-obj$dataset.num <- as.integer(as.character(obj$dataset) == "cuimc2")
-obj$projid.num <- as.integer(factor(as.character(obj$projid)))
-obj$sex_num <- as.integer(tolower(as.character(obj$sex)) == "male")
 DefaultAssay(obj) <- "RNA"
 # Seurat v5 keeps per-object layers after merge; join before Normalize/FindMarkers.
 obj <- tryCatch(JoinLayers(obj), error = function(e) obj)
@@ -145,39 +139,10 @@ e4.10 <- tt %>%
     p_val_adj = FDR
   )
 
-# --- Poisson companion (run.2group.poisson.merged) -----------------------------
-# Same Seurat FindMarkers settings as the paper 2-group Poisson:
-#   mean.fxn = log2(rowMeans + 1e-6), logfc.threshold = 0.25, min.pct = 0.1,
-#   recorrect_umi = FALSE, ident.1 = 1 vs ident.2 = 0,
-#   latent.vars = c("dataset.num", "projid.num", "sex_num").
-Idents(obj) <- "apoe_4"
-mean.fxn <- function(x) log(rowMeans(x) + 1e-6, base = 2)
-poisson_res <- FindMarkers(
-  obj,
-  ident.1 = 1,
-  ident.2 = 0,
-  test.use = "poisson",
-  mean.fxn = mean.fxn,
-  latent.vars = c("dataset.num", "projid.num", "sex_num"),
-  logfc.threshold = 0.25,
-  min.pct = 0.1,
-  recorrect_umi = FALSE,
-  verbose = FALSE
-)
-pois_df <- poisson_res %>%
-  tibble::rownames_to_column("gene") %>%
-  transmute(
-    gene,
-    avg_log2FC = avg_log2FC,
-    p_val = p_val,
-    p_val_adj = p_val_adj,
-    method = "poisson"
-  )
-
 out_dir <- file.path("notebooks", "outputs")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 write.csv(
-  bind_rows(e4.10 %>% mutate(method = "edgeR"), pois_df),
+  e4.10 %>% mutate(method = "edgeR"),
   file.path(out_dir, "02_deg_results.csv"),
   row.names = FALSE
 )
@@ -252,5 +217,4 @@ if (file.exists(old_hm)) file.remove(old_hm)
 message("Wrote ", file.path(out_dir, "02_deg_results.csv"))
 message("Wrote ", file.path(out_dir, "02_deg_volcano.pdf"))
 message("edgeR significant (FDR<0.05 & |logFC|>=0.25): ", sum(df$sig_fc, na.rm = TRUE))
-message("poisson significant (FDR<0.05): ", sum(pois_df$p_val_adj < 0.05, na.rm = TRUE))
 message("Done notebook 02")
